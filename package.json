@@ -17,11 +17,15 @@
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-router-dom": "7.18.4",
-    "survey-core": "3.2.5",
+    "survey-core": "file:../survey-library/packages/survey-core/build",
     "survey-creator-core": "3.2.5",
     "survey-creator-react": "3.2.5",
     "survey-pdf": "3.2.5",
-    "survey-react-ui": "3.2.5"
+    "survey-react-ui": "file:../survey-library/packages/survey-react-ui/build"
+  },
+  "overrides": {
+    "survey-core": "file:../survey-library/packages/survey-core/build",
+    "survey-react-ui": "file:../survey-library/packages/survey-react-ui/build"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^5.0.4",

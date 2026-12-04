@@ -2,18 +2,15 @@ import { useState } from "react";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Card from "@mui/material/Card";
-import CardActionArea from "@mui/material/CardActionArea";
-import CardContent from "@mui/material/CardContent";
-import Chip from "@mui/material/Chip";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { Link as RouterLink } from "react-router-dom";
 import { useApp } from "../app/AppContext.jsx";
-import { choiceLabel, toPanelRecords } from "../utils/records.js";
+import { toPanelRecords } from "../utils/records.js";
 import BenefitForm from "./BenefitForm.jsx";
 import EmployeeSummary from "./EmployeeSummary.jsx";
+import RecordBrowser, { schemaColumn } from "./RecordBrowser.jsx";
 import SurveyForm from "./SurveyForm.jsx";
 
 function Section({ title, children }) {
@@ -22,32 +19,6 @@ function Section({ title, children }) {
       <Typography variant="h6" sx={{ mb: 1.5 }}>{title}</Typography>
       {children}
     </Paper>
-  );
-}
-
-const STATUS_COLOR = {
-  enrolled: "success",
-  waived: "default"
-};
-
-function BenefitCard({ benefit, labelSchema }) {
-  return (
-    <CardContent>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
-        <Typography variant="subtitle1" component="p">
-          {choiceLabel(labelSchema, "benefit_type", benefit.benefit_type, benefit)}
-        </Typography>
-        <Chip
-          size="small"
-          color={STATUS_COLOR[benefit.status] || "default"}
-          label={choiceLabel(labelSchema, "status", benefit.status, benefit)}
-        />
-      </Stack>
-      <Typography variant="body2" sx={{ mt: 1 }}>{benefit.plan_name}</Typography>
-      {benefit.coverage_detail ? (
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{benefit.coverage_detail}</Typography>
-      ) : null}
-    </CardContent>
   );
 }
 
@@ -99,22 +70,27 @@ export default function BenefitsPage() {
           <Typography variant="body2" color="text.secondary">No benefits yet.</Typography>
         ) : (
           <Stack spacing={2}>
-            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2 }}>
-              {benefits.map((record) => (
-                <Card key={record.id} variant="outlined">
-                  {isEmployee ? (
-                    <BenefitCard benefit={record} labelSchema={labelSchema} />
-                  ) : (
-                    <CardActionArea
-                      onClick={() => openBenefit(record)}
-                      aria-label={`Edit ${choiceLabel(labelSchema, "benefit_type", record.benefit_type, record)}`}
-                    >
-                      <BenefitCard benefit={record} labelSchema={labelSchema} />
-                    </CardActionArea>
-                  )}
-                </Card>
-              ))}
-            </Box>
+            <RecordBrowser
+              kind="matrix"
+              records={benefits.map((record) => ({
+                id: record.id,
+                cells: {
+                  benefit_type: record.benefit_type,
+                  plan_name: record.plan_name,
+                  status: record.status,
+                  coverage_detail: record.coverage_detail || ""
+                }
+              }))}
+              columns={[
+                schemaColumn(labelSchema, "benefit_type", "Benefit"),
+                { name: "plan_name", title: "Plan", cellType: "text", readOnly: true },
+                schemaColumn(labelSchema, "status", "Status"),
+                { name: "coverage_detail", title: "Coverage", cellType: "text", readOnly: true }
+              ]}
+              onOpen={isEmployee ? undefined : (id) => openBenefit(benefits.find((record) => record.id === id))}
+              openTitle="Edit"
+              hostId={`benefit-grid-${employee.id}`}
+            />
             <Box>
               <Typography variant="subtitle2" component="p" color="text.secondary" sx={{ mb: 1 }}>
                 Enrollment from the benefits dynamic panel. Saved enrollments are read-only here.
