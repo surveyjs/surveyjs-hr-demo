@@ -1,17 +1,11 @@
-import { useState } from "react";
-import Button from "@mui/material/Button";
-import Paper from "@mui/material/Paper";
+import { useMemo } from "react";
 import Stack from "@mui/material/Stack";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 import { useApp } from "../app/AppContext.jsx";
-import { choiceLabel, fullName, searchEmployees } from "../utils/records.js";
-import EmployeeSearchPanel from "./EmployeeSearchPanel.jsx";
+import { choiceLabel, fullName } from "../utils/records.js";
+import RecordBrowser, { schemaColumn } from "./RecordBrowser.jsx";
+
+const SEARCH_FIELDS = ["name", "employee_id", "department", "benefits"];
 
 function benefitSummary(employee, schema) {
   const benefits = employee.benefits || [];
@@ -23,14 +17,25 @@ function benefitSummary(employee, schema) {
 
 export default function BenefitsDirectory() {
   const { employees, schemas, openBenefits, currentUser } = useApp();
-  const [criteria, setCriteria] = useState({});
-  const [resetKey, setResetKey] = useState(0);
   const ownRecord = currentUser?.role === "employee";
   const visible = ownRecord
     ? employees.filter((employee) => employee.id === currentUser.employeeId)
     : employees;
-  const rows = searchEmployees(visible, criteria)
-    .sort((a, b) => fullName(a).localeCompare(fullName(b)));
+  const columns = useMemo(() => [
+    { name: "name", title: "Employee", cellType: "text", readOnly: true, width: "24%" },
+    { name: "employee_id", title: "Employee ID", cellType: "text", readOnly: true, width: "16%" },
+    schemaColumn(schemas.editEmployee, "department", "Department", { width: "18%" }),
+    { name: "benefits", title: "Benefits", cellType: "text", readOnly: true, width: "32%" }
+  ], [schemas.editEmployee]);
+  const records = useMemo(() => visible.map((employee) => ({
+    id: employee.id,
+    cells: {
+      name: fullName(employee),
+      employee_id: employee.employee_id,
+      department: employee.department,
+      benefits: benefitSummary(employee, schemas.addBenefit)
+    }
+  })), [visible, schemas.addBenefit]);
 
   return (
     <Stack spacing={3}>
@@ -42,49 +47,14 @@ export default function BenefitsDirectory() {
             : "Benefit enrollments for every employee. Open a row to review or change that employee's benefits."}
         </Typography>
       </div>
-      <EmployeeSearchPanel
-        criteria={criteria}
-        resetKey={resetKey}
-        onChange={setCriteria}
-        onClear={() => {
-          setCriteria({});
-          setResetKey((value) => value + 1);
-        }}
-        elementIdPrefix="benefits_search_"
+      <RecordBrowser
+        kind="matrix"
+        records={records}
+        columns={columns}
+        searchFields={SEARCH_FIELDS}
+        onOpen={openBenefits}
+        hostId="benefits-directory"
       />
-      <TableContainer component={Paper}>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>Employee</TableCell>
-              <TableCell>Employee ID</TableCell>
-              <TableCell>Department</TableCell>
-              <TableCell>Benefits</TableCell>
-              <TableCell align="right"> </TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {rows.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={5}>No records match these criteria. Clear the fields to list everyone.</TableCell>
-              </TableRow>
-            ) : null}
-            {rows.map((employee) => (
-              <TableRow key={employee.id} hover>
-                <TableCell>{fullName(employee)}</TableCell>
-                <TableCell>{employee.employee_id}</TableCell>
-                <TableCell>{choiceLabel(schemas.editEmployee, "department", employee.department, employee)}</TableCell>
-                <TableCell>{benefitSummary(employee, schemas.addBenefit)}</TableCell>
-                <TableCell align="right">
-                  <Button type="button" size="small" onClick={() => openBenefits(employee.id)}>
-                    Open
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
     </Stack>
   );
 }
