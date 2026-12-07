@@ -438,6 +438,32 @@ body {
   }
 }
 
+/* The shared survey-host rule clears the page gutter. The bare theme then uses
+   40px on the sides and 80px under the form, which is too deep inside this card.
+   Match the 16px/24px inset of the other embedded forms. The top of .sd-body is
+   the survey gap, not survey-box-padding-top (that token only pads a header). */
+#employee-directory,
+#payroll-directory,
+#benefits-directory {
+  --directory-inset: 16px;
+}
+
+#employee-directory .sd-root-modern.sjs-theme-overrides,
+#payroll-directory .sd-root-modern.sjs-theme-overrides,
+#benefits-directory .sd-root-modern.sjs-theme-overrides {
+  --sjs2-layout-component-page-content-area-padding-horizontal: var(--directory-inset);
+  --sjs2-layout-component-survey-box-gap-vertical: var(--directory-inset);
+  --sjs2-layout-component-survey-box-padding-bottom: var(--directory-inset);
+}
+
+@media (min-width: 900px) {
+  #employee-directory,
+  #payroll-directory,
+  #benefits-directory {
+    --directory-inset: 24px;
+  }
+}
+
 #signin-form,
 #survey-register,
 #survey-drawer {

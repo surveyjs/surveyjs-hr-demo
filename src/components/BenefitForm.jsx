@@ -37,7 +37,10 @@ export default function BenefitForm({ open, benefit = null, onClose }) {
       customizeLabel="Edit Benefit Form"
       onClose={onClose}
       onCustomize={() => openSchemaCreator("addBenefit", "Edit Benefit Form")}
-      configure={(model) => { model.showTitle = false; }}
+      configure={(model) => {
+        model.showTitle = false;
+        model.widthMode = "responsive";
+      }}
       onComplete={(data) => {
         const next = { ...data, status: data.status || "enrolled" };
         if (editing) {
