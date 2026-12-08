@@ -52,6 +52,7 @@ export default function BenefitsDirectory() {
         records={records}
         columns={columns}
         searchFields={SEARCH_FIELDS}
+        pageSize={10}
         onOpen={openBenefits}
         hostId="benefits-directory"
       />

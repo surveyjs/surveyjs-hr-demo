@@ -49,6 +49,7 @@ export default function PayrollDirectory() {
         records={records}
         columns={columns}
         searchFields={SEARCH_FIELDS}
+        pageSize={10}
         onOpen={openPayroll}
         hostId="payroll-directory"
       />

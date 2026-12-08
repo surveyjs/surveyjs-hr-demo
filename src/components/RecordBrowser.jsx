@@ -51,6 +51,7 @@ function buildSchema({ kind, columns, panelElements, templateTitle, searchFields
       allowAddPanel: false,
       allowRemovePanel: false,
       allowSort: true,
+      panelsState: "collapsed",
       pageSize,
       templateTitle,
       templateElements: [

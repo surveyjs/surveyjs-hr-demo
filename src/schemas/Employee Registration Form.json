@@ -110,15 +110,11 @@
           "name": "phone_number",
           "startWithNewLine": false,
           "title": "Phone Number",
-          "description": "E.g. 07123 456789",
+          "description": "E.g. 07123 456789 or +1 415 555 0147",
           "descriptionLocation": "underInput",
           "isRequired": true,
           "inputType": "tel",
-          "autocomplete": "tel",
-          "maskType": "pattern",
-          "maskSettings": {
-            "pattern": "99999 999999"
-          }
+          "autocomplete": "tel"
         },
         {
           "type": "panel",
@@ -201,15 +197,11 @@
               "name": "emergency_contact_phone_number",
               "startWithNewLine": false,
               "title": "Phone Number",
-              "description": "E.g. 07123 456789",
+              "description": "E.g. 07123 456789 or +1 415 555 0147",
               "descriptionLocation": "underInput",
               "isRequired": true,
               "inputType": "tel",
-              "autocomplete": "tel",
-              "maskType": "pattern",
-              "maskSettings": {
-                "pattern": "99999 999999"
-              }
+              "autocomplete": "tel"
             },
             {
               "type": "dropdown",

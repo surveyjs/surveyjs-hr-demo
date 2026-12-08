@@ -6,6 +6,7 @@ import { mockEmployees } from "../data/mockEmployees.js";
 import { employeeIdTaken, ensureCompensation, mergeEmployee, repairContactFields, searchEmployees } from "../utils/records.js";
 
 const STORAGE_KEY = "acme-hr-demo-v1";
+const DATA_REVISION = 3;
 const AppContext = createContext(null);
 
 function clone(value) {
@@ -35,7 +36,7 @@ function loadPersistedState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw);
-    const employees = Array.isArray(parsed.employees) && parsed.employees.length
+    const stored = Array.isArray(parsed.employees)
       ? parsed.employees.map((employee) => {
           const seed = mockEmployees.find((item) => item.id === employee.id);
           const next = ensureCompensation(repairContactFields({
@@ -44,13 +45,44 @@ function loadPersistedState() {
             leaveRequests: employee.leaveRequests || []
           }, seed), seed);
           delete next.status;
+          if (seed?.sex && !next.sex) next.sex = seed.sex;
           return next;
         })
+      : [];
+    const revision = parsed.dataRevision || 1;
+    const refreshCompensation = revision < 2;
+    const refreshPhones = revision < DATA_REVISION;
+    const employees = stored.length
+      ? [
+          ...mockEmployees.map((seed) => {
+            const current = stored.find((employee) => employee.id === seed.id);
+            if (!current) return clone(seed);
+            if (!refreshCompensation && !refreshPhones) return current;
+            return {
+              ...current,
+              ...(refreshCompensation
+                ? {
+                    salary: clone(seed.salary),
+                    payments: clone(seed.payments),
+                    benefits: clone(seed.benefits)
+                  }
+                : {}),
+              ...(refreshPhones
+                ? {
+                    phone_number: seed.phone_number,
+                    emergency_contact_phone_number: seed.emergency_contact_phone_number
+                  }
+                : {})
+            };
+          }),
+          ...stored.filter((employee) => !mockEmployees.some((seed) => seed.id === employee.id))
+        ]
       : fallback.employees;
     return {
       employees,
       schemas: clone(schemaCatalog),
-      customForms: Array.isArray(parsed.customForms) ? parsed.customForms : []
+      customForms: Array.isArray(parsed.customForms) ? parsed.customForms : [],
+      dataRevision: DATA_REVISION
     };
   } catch {
     return fallback;
@@ -75,7 +107,12 @@ export function AppProvider({ children }) {
   schemasRef.current = schemas;
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ employees, schemas, customForms }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      employees,
+      schemas,
+      customForms,
+      dataRevision: DATA_REVISION
+    }));
   }, [employees, schemas, customForms]);
 
   const searchResults = useMemo(

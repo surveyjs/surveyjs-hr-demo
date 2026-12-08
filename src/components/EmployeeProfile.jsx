@@ -118,7 +118,7 @@ export default function EmployeeProfile() {
 
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2 }}>
         <Section title="Basic Details">
-          <Detail label="Sex" value="Not collected" />
+          <Detail label="Sex" value={employee.sex} />
           <Detail label="Job title" value={choiceLabel(labelSchema, "job_title", employee.job_title, employee)} />
           <Detail label="Employee ID" value={employee.employee_id} />
           <Detail label="Date of birth" value={formatDate(employee.date_of_birth)} />
@@ -149,14 +149,12 @@ export default function EmployeeProfile() {
         <PerformanceReviewList
           employee={employee}
           panelSchema={schemas.reviewsPanel}
-          labelSchema={schemas.addReview}
         />
       </Section>
       <Section title="Leave Requests">
         <LeaveRequestList
           employee={employee}
           panelSchema={schemas.leavePanel}
-          labelSchema={schemas.addLeave}
           onSelect={isEmployee ? undefined : openLeave}
         />
       </Section>

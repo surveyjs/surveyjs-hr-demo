@@ -323,6 +323,14 @@ body {
   --sjs2-typography-font-weight-component-survey-header-description: 400;
 }
 
+/* Profile grids have no page inset, so the outline label covers the header row. */
+[id^="leave-grid-"].survey-host .sd-root-modern.sjs-theme-overrides,
+[id^="review-grid-"].survey-host .sd-root-modern.sjs-theme-overrides,
+[id^="payment-grid-"].record-matrix .sd-root-modern.sjs-theme-overrides,
+[id^="benefit-grid-"].record-matrix .sd-root-modern.sjs-theme-overrides {
+  --sjs2-layout-component-survey-box-gap-vertical: 28px;
+}
+
 #survey-search {
   --search-inset: 16px;
 }

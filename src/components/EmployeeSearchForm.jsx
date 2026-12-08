@@ -8,8 +8,8 @@ import RecordBrowser, { schemaQuestion } from "./RecordBrowser.jsx";
 
 const SEARCH_FIELDS = ["first_name", "last_name", "employee_id", "department", "job_title"];
 const FILTER_FIELDS = [
-  { name: "first_name", title: "First name", showInQuickFilters: false },
-  { name: "last_name", title: "Last name", showInQuickFilters: false },
+  { name: "first_name", title: "First name" },
+  { name: "last_name", title: "Last name" },
   { name: "employee_id", title: "Employee ID" },
   { name: "department", title: "Department" },
   { name: "job_title", title: "Job title" }
@@ -18,8 +18,8 @@ const FILTER_FIELDS = [
 export default function EmployeeSearchForm() {
   const { schemas, employees, openProfile } = useApp();
   const panelElements = useMemo(() => [
-    { type: "text", name: "first_name", title: "First name", visible: false },
-    { type: "text", name: "last_name", title: "Last name", visible: false },
+    { type: "text", name: "first_name", title: "First name", readOnly: true },
+    { type: "text", name: "last_name", title: "Last name", readOnly: true, startWithNewLine: false },
     schemaQuestion(schemas.editEmployee, "job_title", "Job title"),
     { type: "text", name: "date_of_birth", title: "Date of birth", inputType: "date", readOnly: true, startWithNewLine: false },
     { type: "text", name: "employee_id", title: "Employee ID", readOnly: true },
@@ -53,6 +53,7 @@ export default function EmployeeSearchForm() {
         records={records}
         panelElements={panelElements}
         templateTitle="{panel.first_name} {panel.last_name}"
+        pageSize={10}
         searchFields={SEARCH_FIELDS}
         filterFields={FILTER_FIELDS}
         onOpen={openProfile}
