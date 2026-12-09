@@ -1,21 +1,44 @@
+import { useMemo } from "react";
 import Box from "@mui/material/Box";
-import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useApp } from "../app/AppContext.jsx";
-import EmployeeCard from "./EmployeeCard.jsx";
-import EmployeeSearchPanel from "./EmployeeSearchPanel.jsx";
+import { formatPhone } from "../utils/records.js";
+import RecordBrowser, { schemaQuestion } from "./RecordBrowser.jsx";
+
+const SEARCH_FIELDS = ["first_name", "last_name", "employee_id", "department", "job_title"];
+const FILTER_FIELDS = [
+  { name: "first_name", title: "First name" },
+  { name: "last_name", title: "Last name" },
+  { name: "employee_id", title: "Employee ID" },
+  { name: "department", title: "Department" },
+  { name: "job_title", title: "Job title" }
+];
 
 export default function EmployeeSearchForm() {
-  const {
-    schemas,
-    criteria,
-    setCriteria,
-    searchResults,
-    searchResetKey,
-    clearSearch,
-    openProfile
-  } = useApp();
+  const { schemas, employees, openProfile } = useApp();
+  const panelElements = useMemo(() => [
+    { type: "text", name: "first_name", title: "First name", readOnly: true },
+    { type: "text", name: "last_name", title: "Last name", readOnly: true, startWithNewLine: false },
+    schemaQuestion(schemas.editEmployee, "job_title", "Job title"),
+    { type: "text", name: "date_of_birth", title: "Date of birth", inputType: "date", readOnly: true, startWithNewLine: false },
+    { type: "text", name: "employee_id", title: "Employee ID", readOnly: true },
+    schemaQuestion(schemas.editEmployee, "department", "Department", { startWithNewLine: false }),
+    { type: "text", name: "phone_number", title: "Phone", readOnly: true }
+  ], [schemas.editEmployee]);
+  const records = useMemo(() => employees.map((employee) => ({
+    id: employee.id,
+    panel: {
+      id: employee.id,
+      first_name: employee.first_name || "",
+      last_name: employee.last_name || "",
+      job_title: employee.job_title,
+      date_of_birth: employee.date_of_birth,
+      employee_id: employee.employee_id,
+      department: employee.department,
+      phone_number: formatPhone(employee.phone_number) === "—" ? "" : formatPhone(employee.phone_number)
+    }
+  })), [employees]);
 
   return (
     <Stack spacing={3}>
@@ -25,40 +48,18 @@ export default function EmployeeSearchForm() {
           Search by name, department, or employee ID. Results update as you type.
         </Typography>
       </Box>
-      <EmployeeSearchPanel
-        criteria={criteria}
-        resetKey={searchResetKey}
-        onChange={setCriteria}
-        onClear={clearSearch}
+      <RecordBrowser
+        kind="panel"
+        records={records}
+        panelElements={panelElements}
+        templateTitle="{panel.first_name} {panel.last_name}"
+        pageSize={10}
+        searchFields={SEARCH_FIELDS}
+        filterFields={FILTER_FIELDS}
+        onOpen={openProfile}
+        openTitle="Open Profile"
+        hostId="employee-directory"
       />
-      {searchResults == null ? (
-        <Paper sx={{ p: { xs: 2, md: 3 } }}>
-          <Typography variant="body2" color="text.secondary">
-            The directory lists every employee while the search fields stay empty. Try Emma or Thompson to narrow it.
-          </Typography>
-        </Paper>
-      ) : searchResults.length === 0 ? (
-        <Paper sx={{ p: { xs: 2, md: 3 } }}>
-          <Typography variant="h5" sx={{ mb: 1.5 }}>No employees found</Typography>
-          <Typography variant="body2" color="text.secondary">
-            No records match these criteria. Clear the fields to list everyone.
-          </Typography>
-        </Paper>
-      ) : (
-        <Stack spacing={1.5}>
-          <Typography variant="body2" color="text.secondary">
-            {searchResults.length === 1 ? "1 employee found" : `${searchResults.length} employees found`}
-          </Typography>
-          {searchResults.map((employee) => (
-            <EmployeeCard
-              key={employee.id}
-              employee={employee}
-              schema={schemas.editEmployee}
-              onOpen={openProfile}
-            />
-          ))}
-        </Stack>
-      )}
     </Stack>
   );
 }

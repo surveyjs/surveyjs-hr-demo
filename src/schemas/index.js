@@ -9,6 +9,7 @@ import leaveRequestsPanel from "./Leave Requests dynamic panel.json";
 import paymentHistoryPanel from "./Payment History dynamic panel.json";
 import performanceReviewsPanel from "./Performance Reviews dynamic panel.json";
 import searchEmployee from "./Search for an Employee.json";
+import signIn from "./Sign In.json";
 
 export const schemaCatalog = {
   registration: employeeRegistration,
@@ -21,7 +22,8 @@ export const schemaCatalog = {
   editSalary: editSalary,
   paymentPanel: paymentHistoryPanel,
   addBenefit: benefitEnrollment,
-  benefitsPanel: benefitsPanel
+  benefitsPanel: benefitsPanel,
+  signIn: signIn
 };
 
 if (import.meta.hot) {
@@ -36,7 +38,8 @@ if (import.meta.hot) {
     "./Search for an Employee.json",
     "./Edit Salary.json",
     "./Benefit Enrollment.json",
-    "./Benefits dynamic panel.json"
+    "./Benefits dynamic panel.json",
+    "./Sign In.json"
   ], () => {
     window.location.reload();
   });

@@ -1,16 +1,11 @@
 import GroupsIcon from "@mui/icons-material/Groups";
 import LogoutIcon from "@mui/icons-material/Logout";
-import Avatar from "@mui/material/Avatar";
-import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
-import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 import { Link as RouterLink, useLocation } from "react-router-dom";
 import { useApp } from "../app/AppContext.jsx";
-import { userInitials } from "../data/demoUsers.js";
 
 const HR_NAV = [
   { id: "manage", label: "Manage Employees", to: "/manage", match: (path) => path === "/manage" || path.startsWith("/employees/") },
@@ -32,8 +27,29 @@ export default function Header() {
   const nav = currentUser?.role === "employee" ? EMPLOYEE_NAV : HR_NAV;
 
   return (
-    <AppBar position="sticky" color="inherit" elevation={0} sx={{ borderBottom: 1, borderColor: "divider" }}>
-      <Toolbar sx={{ columnGap: { xs: 1, lg: 2 }, rowGap: { xs: 2, lg: 0 }, flexWrap: { xs: "wrap", lg: "nowrap" }, py: 1 }}>
+    <Box
+      component="header"
+      sx={{
+        borderBottom: 1,
+        borderColor: "divider",
+        bgcolor: "background.paper"
+      }}
+    >
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          maxWidth: "lg",
+          mx: "auto",
+          width: "100%",
+          columnGap: { xs: 2, lg: 3, xl: 4 },
+          rowGap: 0.75,
+          px: { xs: 2, sm: 3 },
+          pt: { xs: 1.25, lg: 0 },
+          minHeight: { lg: 64 },
+          flexWrap: { xs: "wrap", lg: "nowrap" }
+        }}
+      >
         <Stack
           component="button"
           type="button"
@@ -43,89 +59,142 @@ export default function Header() {
           onClick={openIndex}
           aria-label="Acme HR"
           sx={{
-            order: 1,
-            mr: { xs: 0, lg: 1 },
             flexShrink: 0,
-            minHeight: 44,
+            m: 0,
             p: 0,
             border: 0,
             bgcolor: "transparent",
-            color: "inherit",
+            color: "primary.main",
             font: "inherit",
             cursor: "pointer"
           }}
         >
-          <Avatar sx={{ bgcolor: "primary.main", width: 36, height: 36 }}>
-            <GroupsIcon fontSize="small" />
-          </Avatar>
-          <Typography variant="h6" component="div" noWrap>Acme HR</Typography>
+          <GroupsIcon sx={{ fontSize: { xs: 24, sm: 28 } }} />
+          <Typography
+            component="span"
+            noWrap
+            sx={{
+              fontWeight: 700,
+              letterSpacing: { xs: "0.12em", xl: "0.14em" },
+              fontSize: { xs: 12, sm: 13, xl: 14 },
+              textTransform: "uppercase"
+            }}
+          >
+            Acme HR
+          </Typography>
         </Stack>
         {currentUser ? (
-        <Stack
-          direction="row"
-          spacing={0.5}
-          useFlexGap
-          component="nav"
-          aria-label="Primary"
-          sx={{
-            order: { xs: 3, lg: 2 },
-            flexBasis: { xs: "100%", lg: "auto" },
-            flexGrow: { xs: 0, lg: 1 },
-            minWidth: 0,
-            overflowX: "auto"
-          }}
-        >
-          {nav.map((item) => {
-            const selected = item.match ? item.match(pathname) : pathname === item.to;
-            return (
-              <Button
-                key={item.id}
-                component={RouterLink}
-                to={item.to}
-                variant="text"
-                aria-current={selected ? "page" : undefined}
-                sx={{
-                  flexShrink: 0,
-                  minHeight: 44,
-                  whiteSpace: "nowrap",
-                  color: selected ? "primary.main" : "text.primary",
-                  bgcolor: selected ? "var(--hr-selected-wash)" : "transparent",
-                  "&:hover": {
-                    bgcolor: selected ? "var(--hr-selected-wash)" : "action.hover"
-                  }
-                }}
-              >
-                {item.label}
-              </Button>
-            );
-          })}
-        </Stack>
+          <Stack
+            direction="row"
+            component="nav"
+            aria-label="Primary"
+            sx={{
+              order: { xs: 3, lg: 0 },
+              flexBasis: { xs: "100%", lg: "auto" },
+              flexGrow: { lg: 1 },
+              alignSelf: "stretch",
+              alignItems: "stretch",
+              justifyContent: { xs: "space-between", sm: "flex-start" },
+              gap: { xs: 1.75, sm: 4, lg: 2.5, xl: 3.25 },
+              minWidth: 0,
+              minHeight: { xs: 38, sm: 40 }
+            }}
+          >
+            {nav.map((item) => {
+              const selected = item.match ? item.match(pathname) : pathname === item.to;
+              return (
+                <Button
+                  key={item.id}
+                  component={RouterLink}
+                  to={item.to}
+                  variant="text"
+                  aria-current={selected ? "page" : undefined}
+                  sx={{
+                    position: "relative",
+                    alignSelf: "stretch",
+                    flexShrink: 0,
+                    minWidth: 0,
+                    minHeight: 0,
+                    px: 0,
+                    borderRadius: 0,
+                    fontSize: { xs: 10, sm: 12, xl: 13 },
+                    fontWeight: 600,
+                    whiteSpace: "nowrap",
+                    color: selected ? "primary.main" : "text.secondary",
+                    bgcolor: "transparent",
+                    "&:hover": { bgcolor: "transparent", color: "primary.main" },
+                    "&::after": {
+                      content: '""',
+                      display: selected ? "block" : "none",
+                      position: "absolute",
+                      left: 0,
+                      right: 0,
+                      bottom: "-1px",
+                      height: 3,
+                      borderRadius: "3px 3px 0 0",
+                      bgcolor: "primary.main"
+                    }
+                  }}
+                >
+                  {item.label}
+                </Button>
+              );
+            })}
+          </Stack>
         ) : null}
         {currentUser ? (
-          <Stack direction="row" spacing={{ xs: 1, md: 1.5 }} alignItems="center" sx={{ order: { xs: 2, lg: 3 }, ml: "auto", minWidth: 0, maxWidth: { xs: "calc(100% - 132px)", md: "none" } }}>
-            <Avatar sx={(theme) => ({ display: { xs: "none", md: "flex" }, width: theme.spacing(3), height: theme.spacing(3), bgcolor: "primary.main", fontSize: theme.typography.caption.fontSize })}>
-              {userInitials(currentUser)}
-            </Avatar>
-            <Typography variant="body2" noWrap sx={{ fontSize: { xs: 12, md: 14 } }}>{currentUser.fullName}</Typography>
-            <Box aria-hidden="true" sx={{ width: "1px", height: 18, bgcolor: "divider", flexShrink: 0 }} />
-            <IconButton
+          <Stack
+            direction="row"
+            spacing={{ xs: 1, sm: 1.5, xl: 2 }}
+            alignItems="center"
+            sx={{ ml: "auto", minWidth: 0, whiteSpace: "nowrap" }}
+          >
+            <Typography noWrap sx={{ fontWeight: 600, fontSize: { xs: 11, sm: 12 } }}>
+              {currentUser.fullName}
+            </Typography>
+            <Button
               type="button"
               aria-label="Log Out"
               onClick={logout}
-              size="small"
+              startIcon={<LogoutIcon sx={{ fontSize: 18 }} />}
               sx={{
                 flexShrink: 0,
+                minWidth: 0,
+                px: { xs: 1, sm: 1.5, xl: 2 },
+                borderRadius: 0,
+                borderLeft: 1,
+                borderColor: "divider",
                 color: "text.secondary",
-                "&:hover": { color: "primary.main", bgcolor: "transparent" }
+                fontSize: { xs: 11, sm: 12 },
+                fontWeight: 600,
+                "&:hover": { bgcolor: "transparent", color: "primary.main" },
+                "& .MuiButton-startIcon": { mr: { xs: 0, xl: 1 } }
               }}
             >
-              <LogoutIcon fontSize="small" />
-            </IconButton>
+              <Box component="span" sx={{ display: { xs: "none", xl: "inline" } }}>Log Out</Box>
+            </Button>
           </Stack>
         ) : (
-          <Typography variant="body2" color="text.secondary" sx={{ order: 2, ml: "auto" }}>Local demo</Typography>
+          <Typography
+            variant="body2"
+            sx={{
+              ml: "auto",
+              flexShrink: 0,
+              px: 1.5,
+              py: 0.5,
+              border: 1,
+              borderColor: "divider",
+              borderRadius: 999,
+              color: "text.secondary",
+              fontSize: 12,
+              fontWeight: 600,
+              whiteSpace: "nowrap"
+            }}
+          >
+            Local demo
+          </Typography>
         )}
-      </Toolbar>
-    </AppBar>
+      </Box>
+    </Box>
   );
 }

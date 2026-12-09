@@ -7,8 +7,9 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { Link as RouterLink } from "react-router-dom";
 import { useApp } from "../app/AppContext.jsx";
-import { byDateDesc, choiceLabel, formatDate, formatMoney, toPanelRecords } from "../utils/records.js";
+import { byDateDesc, choiceLabel, formatMoney, toPanelRecords } from "../utils/records.js";
 import EmployeeSummary from "./EmployeeSummary.jsx";
+import RecordBrowser from "./RecordBrowser.jsx";
 import SalaryForm from "./SalaryForm.jsx";
 import SurveyForm from "./SurveyForm.jsx";
 
@@ -20,6 +21,11 @@ function Detail({ label, value }) {
     </Box>
   );
 }
+
+const PAYMENT_COLUMNS = [
+  { name: "pay_date", title: "Pay date", cellType: "text", inputType: "date", readOnly: true },
+  { name: "amount", title: "Amount", cellType: "text", readOnly: true }
+];
 
 function Section({ title, children }) {
   return (
@@ -76,16 +82,18 @@ export default function PayrollPage() {
           <Typography variant="body2" color="text.secondary">No payments yet.</Typography>
         ) : (
           <Stack spacing={2}>
-            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2 }}>
-              {payments.map((payment) => (
-                <Paper key={payment.id} variant="outlined" sx={{ p: 2 }}>
-                  <Typography variant="subtitle1" component="p">{formatDate(payment.pay_date)}</Typography>
-                  <Typography variant="body2" sx={{ mt: 1 }}>
-                    {formatMoney(payment.amount, salary?.currency)}
-                  </Typography>
-                </Paper>
-              ))}
-            </Box>
+            <RecordBrowser
+              kind="matrix"
+              records={payments.map((payment) => ({
+                id: payment.id,
+                cells: {
+                  pay_date: payment.pay_date,
+                  amount: formatMoney(payment.amount, salary?.currency)
+                }
+              }))}
+              columns={PAYMENT_COLUMNS}
+              hostId={`payment-grid-${employee.id}`}
+            />
             <Box>
               <Typography variant="subtitle2" component="p" color="text.secondary" sx={{ mb: 1 }}>
                 Payment history from the payroll dynamic panel. Saved payments are read-only here.
