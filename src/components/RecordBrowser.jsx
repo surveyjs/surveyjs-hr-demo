@@ -27,7 +27,7 @@ function columnFromSchema(schema, name, title, extra = {}) {
   return column;
 }
 
-function filterElement(searchFields, fields) {
+function filterElement(searchFields, fields, searchPlaceholder) {
   return {
     type: "filter",
     name: "recordFilter",
@@ -38,11 +38,12 @@ function filterElement(searchFields, fields) {
     showQuickFilters: true,
     showAllFiltersButton: true,
     searchFields,
+    ...(searchPlaceholder ? { searchPlaceholder } : {}),
     ...(fields ? { fields } : {})
   };
 }
 
-function buildSchema({ kind, columns, panelElements, templateTitle, searchFields, filterFields, pageSize }) {
+function buildSchema({ kind, columns, panelElements, templateTitle, searchFields, searchPlaceholder, filterFields, pageSize }) {
   const record = kind === "panel"
     ? {
       type: "paneldynamic",
@@ -76,7 +77,7 @@ function buildSchema({ kind, columns, panelElements, templateTitle, searchFields
     pages: [{
       name: "recordsPage",
       elements: [
-        ...(searchFields?.length ? [filterElement(searchFields, filterFields)] : []),
+        ...(searchFields?.length ? [filterElement(searchFields, filterFields, searchPlaceholder)] : []),
         record
       ]
     }]
@@ -145,6 +146,7 @@ export default function RecordBrowser({
   panelElements,
   templateTitle,
   searchFields,
+  searchPlaceholder,
   filterFields,
   pageSize = PAGE_SIZE,
   onOpen,
@@ -157,8 +159,8 @@ export default function RecordBrowser({
   openTitleRef.current = openTitle;
 
   const schema = useMemo(
-    () => buildSchema({ kind, columns, panelElements, templateTitle, searchFields, filterFields, pageSize }),
-    [kind, columns, panelElements, templateTitle, searchFields, filterFields, pageSize]
+    () => buildSchema({ kind, columns, panelElements, templateTitle, searchFields, searchPlaceholder, filterFields, pageSize }),
+    [kind, columns, panelElements, templateTitle, searchFields, searchPlaceholder, filterFields, pageSize]
   );
   const schemaKey = JSON.stringify(schema);
 
@@ -166,7 +168,7 @@ export default function RecordBrowser({
     const model = new Model(schema);
     model.showTitle = false;
     model.showCompleteButton = false;
-    model.focusFirstQuestionAutomatic = false;
+    model.autoFocusFirstQuestion = false;
     model.onGetQuestionDisplayValue.add((_, options) => {
       if (options.question.name !== "salary") return;
       const amount = options.question.value;
