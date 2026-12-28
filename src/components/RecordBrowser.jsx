@@ -3,7 +3,7 @@ import Paper from "@mui/material/Paper";
 import { Model } from "survey-core";
 import { Survey } from "survey-react-ui";
 import SurveyOutlineLabel from "./SurveyOutlineLabel";
-import { findQuestion } from "../utils/records.js";
+import { findQuestion, formatMoney } from "../utils/records.js";
 
 const PAGE_SIZE = 3;
 
@@ -167,6 +167,18 @@ export default function RecordBrowser({
     model.showTitle = false;
     model.showCompleteButton = false;
     model.focusFirstQuestionAutomatic = false;
+    model.onGetQuestionDisplayValue.add((_, options) => {
+      if (options.question.name !== "salary") return;
+      const amount = options.question.value;
+      if (amount == null || amount === "") {
+        options.displayValue = "Not set";
+        return;
+      }
+      const matrix = model.getQuestionByName("records");
+      const rowName = options.question.data?.rowName;
+      const currency = rowName && matrix?.value?.[rowName]?.currency;
+      options.displayValue = formatMoney(amount, currency || "USD");
+    });
     model.onGetMatrixRowActions.add((_, options) => {
       if (!onOpenRef.current || options.question.name !== "records") return;
       options.actions.push(openRecordAction(openTitleRef.current, () => onOpenRef.current(options.row.rowName)));
@@ -175,6 +187,19 @@ export default function RecordBrowser({
       if (!onOpenRef.current || options.question?.name !== "records") return;
       options.actions.push(openRecordAction(openTitleRef.current, () => onOpenRef.current(options.panel.getQuestionByName("id")?.value)));
     });
+    const filter = model.getQuestionByName("recordFilter");
+    if (filter && filterFields) {
+      // The Filter control only searches its own fields. Let searchFields also name target fields
+      // left out of filterFields, so a search-only field stays out of the All Filters dialog.
+      const searchOnly = (searchFields || []).filter((name) => !filterFields.some((field) => field.name === name));
+      if (searchOnly.length) {
+        const getSearchFields = filter.getSearchFields.bind(filter);
+        filter.getSearchFields = () => [
+          ...getSearchFields(),
+          ...searchOnly.map((name) => filter.findTargetFilterField(name)).filter(Boolean)
+        ];
+      }
+    }
     applyRecords(model.getQuestionByName("records"), kind, records);
     return model;
   }, [schemaKey]);

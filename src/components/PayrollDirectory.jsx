@@ -2,10 +2,15 @@ import { useMemo } from "react";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useApp } from "../app/AppContext.jsx";
-import { formatMoney, fullName } from "../utils/records.js";
+import { fullName } from "../utils/records.js";
 import RecordBrowser, { schemaColumn } from "./RecordBrowser.jsx";
 
-const SEARCH_FIELDS = ["name", "employee_id", "department"];
+const SEARCH_FIELDS = ["name", "employee_id"];
+const FILTER_FIELDS = [
+  { name: "department", title: "Department" },
+  { name: "salary", title: "Salary", showInQuickFilters: false },
+  { name: "pay_frequency", title: "Frequency" }
+];
 
 export default function PayrollDirectory() {
   const { employees, schemas, openPayroll, currentUser } = useApp();
@@ -17,7 +22,8 @@ export default function PayrollDirectory() {
     { name: "name", title: "Employee", cellType: "text", readOnly: true, width: "22%" },
     { name: "employee_id", title: "Employee ID", cellType: "text", readOnly: true, width: "16%" },
     schemaColumn(schemas.editEmployee, "department", "Department", { width: "18%" }),
-    { name: "salary", title: "Salary", cellType: "text", readOnly: true, width: "18%" },
+    { name: "salary", title: "Salary", cellType: "text", inputType: "number", readOnly: true, width: "18%" },
+    { name: "currency", title: "Currency", cellType: "text", readOnly: true, visible: false },
     schemaColumn(schemas.editSalary, "pay_frequency", "Frequency", { width: "16%" })
   ], [schemas.editEmployee, schemas.editSalary]);
   const records = useMemo(() => visible.map((employee) => {
@@ -28,7 +34,8 @@ export default function PayrollDirectory() {
         name: fullName(employee),
         employee_id: employee.employee_id,
         department: employee.department,
-        salary: salary ? formatMoney(salary.amount, salary.currency) : "Not set",
+        salary: salary?.amount ?? "",
+        currency: salary?.currency || "",
         pay_frequency: salary?.pay_frequency || ""
       }
     };
@@ -49,6 +56,7 @@ export default function PayrollDirectory() {
         records={records}
         columns={columns}
         searchFields={SEARCH_FIELDS}
+        filterFields={FILTER_FIELDS}
         pageSize={10}
         onOpen={openPayroll}
         hostId="payroll-directory"

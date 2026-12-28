@@ -5,7 +5,8 @@ import { useApp } from "../app/AppContext.jsx";
 import { choiceLabel, fullName } from "../utils/records.js";
 import RecordBrowser, { schemaColumn } from "./RecordBrowser.jsx";
 
-const SEARCH_FIELDS = ["name", "employee_id", "department", "benefits"];
+const SEARCH_FIELDS = ["name", "employee_id", "benefits"];
+const FILTER_FIELDS = [{ name: "department", title: "Department" }];
 
 function benefitSummary(employee, schema) {
   const benefits = employee.benefits || [];
@@ -52,6 +53,7 @@ export default function BenefitsDirectory() {
         records={records}
         columns={columns}
         searchFields={SEARCH_FIELDS}
+        filterFields={FILTER_FIELDS}
         pageSize={10}
         onOpen={openBenefits}
         hostId="benefits-directory"

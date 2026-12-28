@@ -6,13 +6,11 @@ import { useApp } from "../app/AppContext.jsx";
 import { formatPhone } from "../utils/records.js";
 import RecordBrowser, { schemaQuestion } from "./RecordBrowser.jsx";
 
-const SEARCH_FIELDS = ["first_name", "last_name", "employee_id", "department", "job_title"];
+const SEARCH_FIELDS = ["first_name", "last_name", "employee_id"];
 const FILTER_FIELDS = [
-  { name: "first_name", title: "First name" },
-  { name: "last_name", title: "Last name" },
-  { name: "employee_id", title: "Employee ID" },
   { name: "department", title: "Department" },
-  { name: "job_title", title: "Job title" }
+  { name: "job_title", title: "Job title" },
+  { name: "date_of_birth", title: "Date of birth", showInQuickFilters: false }
 ];
 
 export default function EmployeeSearchForm() {
@@ -45,7 +43,7 @@ export default function EmployeeSearchForm() {
       <Box>
         <Typography variant="h4" sx={{ mb: 1.5 }}>Manage Employees</Typography>
         <Typography variant="body2" color="text.secondary">
-          Search by name, department, or employee ID. Results update as you type.
+          Search by name or employee ID. Filter by department, job title, or date of birth.
         </Typography>
       </Box>
       <RecordBrowser
