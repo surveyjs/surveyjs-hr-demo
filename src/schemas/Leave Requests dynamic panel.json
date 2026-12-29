@@ -85,7 +85,7 @@
           "templateTitle": "{panel.leave_type} — {panel.start_date} to {panel.end_date}",
           "allowRemovePanel": false,
           "panelCount": 1,
-          "panelsState": "firstExpanded",
+          "panelsState": "collapsed",
           "addPanelText": "Add Leave Request"
         }
       ]

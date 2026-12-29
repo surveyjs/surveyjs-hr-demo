@@ -17,11 +17,11 @@
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-router-dom": "7.18.4",
-    "survey-core": "3.2.5",
-    "survey-creator-core": "3.2.5",
-    "survey-creator-react": "3.2.5",
-    "survey-pdf": "3.2.5",
-    "survey-react-ui": "3.2.5"
+    "survey-core": "3.5.0",
+    "survey-creator-core": "3.5.0",
+    "survey-creator-react": "3.5.0",
+    "survey-pdf": "3.5.0",
+    "survey-react-ui": "3.5.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^5.0.4",

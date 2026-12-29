@@ -5,11 +5,10 @@ import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import { useApp } from "../app/AppContext.jsx";
 import { authenticate, listRoster } from "../data/demoUsers.js";
-import signInSchema from "../schemas/Sign In.json";
 import SurveyForm from "./SurveyForm.jsx";
 
 export default function LoginPage() {
-  const { login } = useApp();
+  const { login, schemas } = useApp();
 
   return (
     <Container maxWidth="sm" sx={{ py: { xs: 4, md: 8 } }}>
@@ -21,7 +20,7 @@ export default function LoginPage() {
       </Box>
       <Paper sx={{ p: { xs: 2, md: 3 } }}>
         <SurveyForm
-          schema={signInSchema}
+          schema={schemas.signIn}
           elementIdPrefix="signin_"
           hostId="signin-form"
           configure={(model) => {

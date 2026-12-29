@@ -25,6 +25,59 @@ body {
   );
 }
 
+.record-matrix .sd-root-modern.sjs-theme-overrides,
+.record-panels .sd-root-modern.sjs-theme-overrides {
+  --sjs2-layout-component-matrix-cell-padding-top: 4px;
+  --sjs2-layout-component-matrix-cell-padding-bottom: 4px;
+  --sjs2-layout-component-matrix-cell-padding-left: 8px;
+  --sjs2-layout-component-matrix-cell-padding-right: 8px;
+  --sjs2-layout-component-matrix-header-cell-padding-top: 8px;
+  --sjs2-layout-component-matrix-header-cell-padding-bottom: 8px;
+  --sjs2-layout-component-matrix-header-cell-padding-left: 8px;
+  --sjs2-layout-component-matrix-header-cell-padding-right: 8px;
+  --sjs2-layout-component-matrix-cell-left-padding-left: 12px;
+  --sjs2-layout-component-matrix-cell-right-padding-right: 12px;
+  --sjs2-layout-component-matrix-box-padding-bottom: 8px;
+}
+
+.record-matrix .sd-table {
+  --sjs2-layout-component-formbox-medium-padding-vertical: 2px;
+  --sjs2-layout-component-input-medium-content-padding-vertical: 4px;
+  --sd-table-cell-min-width: 6.5rem;
+}
+
+.record-matrix .sd-table__cell--header.sd-table__cell--dropdown {
+  min-width: 8.5rem;
+}
+
+.record-matrix .sd-table__cell .sd-formbox,
+.record-matrix .sd-table__cell .sd-formbox__input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.record-matrix .sd-table__header-sort-title,
+.record-matrix .sd-table__header-sort-title .sv-string-viewer {
+  flex: 0 0 auto;
+  min-width: max-content;
+  white-space: nowrap;
+  word-break: normal;
+}
+
+/* Keep the row-title column in the table so the data cells stay under their headers. */
+.record-matrix .sd-table__cell--row-text,
+.record-matrix .sd-table__cell--header.sd-table__cell--empty:not(.sd-table__cell--action) {
+  width: 0;
+  min-width: 0;
+  max-width: 0;
+  padding: 0;
+  border: 0;
+  font-size: 0;
+  line-height: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-survey-component] {
     animation: none !important;
@@ -270,6 +323,14 @@ body {
   --sjs2-typography-font-weight-component-survey-header-description: 400;
 }
 
+/* Profile grids have no page inset, so the outline label covers the header row. */
+[id^="leave-grid-"].survey-host .sd-root-modern.sjs-theme-overrides,
+[id^="review-grid-"].survey-host .sd-root-modern.sjs-theme-overrides,
+[id^="payment-grid-"].record-matrix .sd-root-modern.sjs-theme-overrides,
+[id^="benefit-grid-"].record-matrix .sd-root-modern.sjs-theme-overrides {
+  --sjs2-layout-component-survey-box-gap-vertical: 28px;
+}
+
 #survey-search {
   --search-inset: 16px;
 }
@@ -382,6 +443,32 @@ body {
   #survey-search .search-header-actions {
     justify-self: end;
     justify-content: flex-end;
+  }
+}
+
+/* The shared survey-host rule clears the page gutter. The bare theme then uses
+   40px on the sides and 80px under the form, which is too deep inside this card.
+   Match the 16px/24px inset of the other embedded forms. The top of .sd-body is
+   the survey gap, not survey-box-padding-top (that token only pads a header). */
+#employee-directory,
+#payroll-directory,
+#benefits-directory {
+  --directory-inset: 16px;
+}
+
+#employee-directory .sd-root-modern.sjs-theme-overrides,
+#payroll-directory .sd-root-modern.sjs-theme-overrides,
+#benefits-directory .sd-root-modern.sjs-theme-overrides {
+  --sjs2-layout-component-page-content-area-padding-horizontal: var(--directory-inset);
+  --sjs2-layout-component-survey-box-gap-vertical: var(--directory-inset);
+  --sjs2-layout-component-survey-box-padding-bottom: var(--directory-inset);
+}
+
+@media (min-width: 900px) {
+  #employee-directory,
+  #payroll-directory,
+  #benefits-directory {
+    --directory-inset: 24px;
   }
 }
 

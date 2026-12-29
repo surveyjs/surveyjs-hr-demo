@@ -25,11 +25,35 @@ export default function SettingsPage() {
           <CreatorButton onClick={() => openSchemaCreator("editEmployee", "Edit Employee Form")}>
             Edit Employee Form
           </CreatorButton>
+          <CreatorButton onClick={() => openSchemaCreator("registration", "Edit Registration Form")}>
+            Edit Registration Form
+          </CreatorButton>
+          <CreatorButton onClick={() => openSchemaCreator("signIn", "Edit Sign In Form")}>
+            Edit Sign In Form
+          </CreatorButton>
           <CreatorButton onClick={() => openSchemaCreator("addReview", "Edit Review Form")}>
             Edit Review Form
           </CreatorButton>
+          <CreatorButton onClick={() => openSchemaCreator("reviewsPanel", "Performance Reviews")}>
+            Performance Reviews
+          </CreatorButton>
           <CreatorButton onClick={() => openSchemaCreator("addLeave", "Edit Leave Request Form")}>
             Edit Leave Request Form
+          </CreatorButton>
+          <CreatorButton onClick={() => openSchemaCreator("leavePanel", "Leave Requests")}>
+            Leave Requests
+          </CreatorButton>
+          <CreatorButton onClick={() => openSchemaCreator("editSalary", "Edit Salary Form")}>
+            Edit Salary Form
+          </CreatorButton>
+          <CreatorButton onClick={() => openSchemaCreator("paymentPanel", "Payment History")}>
+            Payment History
+          </CreatorButton>
+          <CreatorButton onClick={() => openSchemaCreator("addBenefit", "Edit Benefit Form")}>
+            Edit Benefit Form
+          </CreatorButton>
+          <CreatorButton onClick={() => openSchemaCreator("benefitsPanel", "Benefits")}>
+            Benefits
           </CreatorButton>
           <CreatorButton onClick={() => openCustomCreator(null)}>
             Create New Onboarding Form

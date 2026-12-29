@@ -32,16 +32,16 @@ export default function SurveyForm({
     if (!schema) return null;
     const model = new Model(structuredClone(schema));
     model.elementIdPrefix = elementIdPrefix;
-    model.showCompletedPage = false;
+    model.showCompletePage = false;
     model.showCompleteButton = false;
-    model.focusFirstQuestionAutomatic = false;
+    model.autoFocusFirstQuestion = false;
     if (!readOnly) model.textUpdateMode = "onTyping";
     if (data) model.data = structuredClone(data);
     model.onValueChanged.add((sender) => {
       onValueChangedRef.current?.(structuredClone(sender.data));
     });
     if (readOnly) {
-      model.mode = "display";
+      model.readOnly = true;
       model.getAllQuestions().forEach((question) => {
         if (question.getType() === "paneldynamic") question.allowAddPanel = false;
       });

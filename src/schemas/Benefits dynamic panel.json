@@ -59,7 +59,7 @@
           "templateTitle": "{panel.benefit_type}",
           "allowAddPanel": false,
           "allowRemovePanel": false,
-          "panelsState": "firstExpanded"
+          "panelsState": "collapsed"
         }
       ]
     }

@@ -127,7 +127,7 @@
           "templateTitle": "{panel.review_date} — {panel.reviewer}",
           "allowRemovePanel": false,
           "panelCount": 1,
-          "panelsState": "firstExpanded",
+          "panelsState": "collapsed",
           "addPanelText": "Add Performance Review"
         }
       ]

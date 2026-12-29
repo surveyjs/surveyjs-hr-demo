@@ -10,6 +10,7 @@ export default function Notification() {
       autoHideDuration={5000}
       onClose={clearNotice}
       anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      sx={{ "&&": { bottom: "calc(92px + env(safe-area-inset-bottom, 0px))" } }}
     >
       {notice ? (
         <Alert severity={notice.severity || "success"} variant="filled" onClose={clearNotice} sx={{ width: "100%" }}>

@@ -55,5 +55,6 @@
     }
   ],
   "completeText": "Save Benefit",
-  "headerView": "advanced"
+  "headerView": "advanced",
+  "widthMode": "responsive"
 }
